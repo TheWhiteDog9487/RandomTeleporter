@@ -2,12 +2,12 @@ package xyz.thewhitedog9487
 
 import com.mojang.brigadier.Command
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.tree.LiteralCommandNode
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
+import net.minecraft.commands.CommandPermissionLevels
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.commands.arguments.coordinates.Vec2Argument
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
@@ -62,7 +62,7 @@ const val WorldBorder = 2.9e7.toInt()
  * @see <a href="https://zh.minecraft.wiki/w/%E6%9D%83%E9%99%90%E7%AD%89%E7%BA%A7">Minecraft Wiki (中文)</a>
  * @see <a href="https://minecraft.wiki/w/Permission_level">Minecraft Wiki (English)</a>
  */
-val PermissionLevel = Commands.LEVEL_GAMEMASTERS
+val PermissionLevel = CommandPermissionLevels.LEVEL_GAMEMASTERS
 
 /**
  * 在传送之前记录当前位置，以支持传送回去
@@ -82,8 +82,6 @@ const val CommandExecuteFailure = 0
 val CommandRootNodeName = setOf(
     "随机传送",
     "rtp" )
-
-val CommandNodes: MutableSet<LiteralCommandNode<CommandSourceStack>> = mutableSetOf()
 
 /**
  * 是否注册过Fabric API的命令注册回调监听器
@@ -115,7 +113,7 @@ val CommandArgumentName_RegionToEntity = Component.translatableWithFallback(
  */
 fun CommandRegister(InGameCommandDispatcherInstance: CommandDispatcher<CommandSourceStack>? = null) {
     val Register: (CommandDispatcherInstance: CommandDispatcher<CommandSourceStack>, NodeName: String) -> Unit = { CommandDispatcherInstance, NodeName ->
-        val Node = CommandDispatcherInstance.register(Commands.literal(NodeName)
+        CommandDispatcherInstance.register(Commands.literal(NodeName)
             // /rtp
             .requires(Commands.hasPermission(PermissionLevel))
             .executes{ commandContext -> ExecuteCommand(commandContext.source) }
@@ -140,10 +138,10 @@ fun CommandRegister(InGameCommandDispatcherInstance: CommandDispatcher<CommandSo
                         EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string)) } ) )
 
             // /rtp <Radius(半径)>
-            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                 .requires(Commands.hasPermission(PermissionLevel))
                 .executes { commandContext -> ExecuteCommand(commandContext.source,
-                    Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string)) } )
+                    Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string)) } )
 
             // /rtp <PlayerID(被传送玩家名)>
             .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
@@ -152,58 +150,58 @@ fun CommandRegister(InGameCommandDispatcherInstance: CommandDispatcher<CommandSo
                     Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string)) } )
 
             // /rtp <Radius(半径)> <PlayerID(被传送玩家名)>
-            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                 .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
                     .requires(Commands.hasPermission(PermissionLevel))
                     .executes { commandContext -> ExecuteCommand(commandContext.source,
-                        Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                        Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                         Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string)) } ) )
 
             // /rtp <PlayerID(被传送玩家名)> <Radius(半径)>
             .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
-                .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+                .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                     .requires(Commands.hasPermission(PermissionLevel))
                     .executes { commandContext -> ExecuteCommand(commandContext.source,
-                        Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                        Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                         Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string)) } ) )
 
             // /rtp <Radius(半径)> <OriginPos(随机中心，坐标)>
-            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                 .then(Commands.argument(CommandArgumentName_OriginPosition.string, Vec2Argument.vec2())
                     .requires(Commands.hasPermission(PermissionLevel))
                     .executes { commandContext -> ExecuteCommand(commandContext.source,
-                        Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                        Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                         Origin = Vec2Argument.getVec2(commandContext, CommandArgumentName_OriginPosition.string)) } ) )
 
             // /rtp <Radius(半径)> <PlayerID(被传送玩家名)> <OriginEntity(随机中心，实体)>
-            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                 .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
                     .then(Commands.argument(CommandArgumentName_OriginEntity.string, EntityArgument.entity())
                         .requires(Commands.hasPermission(PermissionLevel))
                         .executes { commandContext -> ExecuteCommand(commandContext.source,
-                            Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                            Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                             Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string),
                             Origin = Vec2(
                                 EntityArgument.getEntity(commandContext, CommandArgumentName_OriginEntity.string).position().x.toFloat(),
                                 EntityArgument.getEntity(commandContext, CommandArgumentName_OriginEntity.string).position().z.toFloat() ) ) } ) ) )
 
             // /rtp <Radius(半径)> <PlayerID(被传送玩家名)> <OriginPos(随机中心，坐标)>
-            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+            .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                 .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
                     .then(Commands.argument(CommandArgumentName_OriginPosition.string, Vec2Argument.vec2())
                         .requires(Commands.hasPermission(PermissionLevel))
                         .executes { commandContext -> ExecuteCommand(commandContext.source,
-                            Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                            Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                             Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string),
                             Origin = Vec2Argument.getVec2(commandContext, CommandArgumentName_OriginPosition.string) ) } ) ) )
 
             // /rtp <PlayerID(被传送玩家名)> <Radius(半径)> <OriginEntity(随机中心，实体)>
             .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
-                .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+                .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                     .then(Commands.argument(CommandArgumentName_OriginEntity.string, EntityArgument.entity())
                         .requires(Commands.hasPermission(PermissionLevel))
                         .executes { commandContext -> ExecuteCommand(commandContext.source,
-                            Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                            Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                             Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string),
                             Origin = Vec2(
                                 EntityArgument.getEntity(commandContext, CommandArgumentName_OriginEntity.string).position().x.toFloat(),
@@ -211,11 +209,11 @@ fun CommandRegister(InGameCommandDispatcherInstance: CommandDispatcher<CommandSo
 
             // /rtp <PlayerID(被传送玩家名)> <Radius(半径)> <OriginPos(随机中心，坐标)>
             .then(Commands.argument(CommandArgumentName_Target.string, EntityArgument.entity())
-                .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgumentType.integer(0))
+                .then(Commands.argument(CommandArgumentName_Radius.string, IntegerArgument.integer(0))
                     .then(Commands.argument(CommandArgumentName_OriginPosition.string, Vec2Argument.vec2())
                         .requires(Commands.hasPermission(PermissionLevel))
                         .executes { commandContext -> ExecuteCommand(commandContext.source,
-                            Radius = IntegerArgumentType.getInteger(commandContext, CommandArgumentName_Radius.string),
+                            Radius = IntegerArgument.getInteger(commandContext, CommandArgumentName_Radius.string),
                             Entity = EntityArgument.getEntity(commandContext, CommandArgumentName_Target.string),
                             Origin = Vec2Argument.getVec2(commandContext, CommandArgumentName_OriginPosition.string) ) } ) ) )
 
@@ -271,8 +269,7 @@ fun CommandRegister(InGameCommandDispatcherInstance: CommandDispatcher<CommandSo
                                 EntityArgument.getEntity(commandContext, CommandArgumentName_RegionFromEntity.string).position().z.toFloat() ),
                             RegionTo = Vec2(
                                 EntityArgument.getEntity(commandContext, CommandArgumentName_RegionToEntity.string).position().x.toFloat(),
-                                EntityArgument.getEntity(commandContext, CommandArgumentName_RegionToEntity.string).position().z.toFloat() ) ) } ) ) ) )
-        CommandNodes.add(Node) }
+                                EntityArgument.getEntity(commandContext, CommandArgumentName_RegionToEntity.string).position().z.toFloat() ) ) } ) ) ) ) }
     for (RootNodeName in CommandRootNodeName) {
         InGameCommandDispatcherInstance?.let {
             Register(it, RootNodeName) } }
@@ -295,7 +292,7 @@ fun ExecuteCommand(
             return CommandExecuteFailure }
     val RandomRadius = Radius.absoluteValue.toFloat()
 
-    var (RandomRegionFrom, RandomRegionTo) = if (RegionFrom == null && RegionTo == null) Pair(
+    var [RandomRegionFrom, RandomRegionTo] = if (RegionFrom == null && RegionTo == null) Pair(
         Vec2(-RandomRadius, -RandomRadius), Vec2(RandomRadius, RandomRadius) )
     else Pair(
         Vec2(min(RegionFrom!!.x, RegionTo!!.x), min(RegionFrom.y, RegionTo.y)),
@@ -305,7 +302,7 @@ fun ExecuteCommand(
         RandomRegionFrom = Vec2(Origin.x - RandomRadius, Origin.y - RandomRadius)
         RandomRegionTo = Vec2(Origin.x + RandomRadius, Origin.y + RandomRadius) }
 
-    var (TargetX, TargetZ) = Pair(
+    var [TargetX, TargetZ] = Pair(
         Random.nextInt(RandomRegionFrom.x.toInt() until RandomRegionTo.x.toInt() + 1),
         Random.nextInt(RandomRegionFrom.y.toInt() until RandomRegionTo.y.toInt() + 1) )
     TargetX = Math.clamp(TargetX.toLong(), -(WorldBorder - 1e4).toInt(), WorldBorder - 1e4.toInt() )

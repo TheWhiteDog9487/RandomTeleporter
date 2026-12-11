@@ -4,8 +4,7 @@ import java.nio.file.Paths
 plugins {
     id("net.fabricmc.fabric-loom")
     `maven-publish`
-    id("org.jetbrains.kotlin.jvm") version "2.4.20"
-}
+    id("org.jetbrains.kotlin.jvm") version "2.5.0" }
 
 version = providers.gradleProperty("mod_version").get()
 group = providers.gradleProperty("maven_group").get()
@@ -18,8 +17,7 @@ repositories {
     // for more information about repositories.
     maven {
         name = "Terraformers"
-        url = uri("https://maven.terraformersmc.com/") }
-}
+        url = uri("https://maven.terraformersmc.com/") } }
 
 afterEvaluate {
     val MixinJarPath = configurations.loaderLibraries.get().resolvedConfiguration
@@ -44,14 +42,12 @@ afterEvaluate {
 
 loom {
     splitEnvironmentSourceSets()
+    accessWidenerPath.set(file("src/main/resources/randomteleporter.classtweaker"))
 
     mods {
         register("randomteleporter") {
             sourceSet(sourceSets.main.get())
-            sourceSet(sourceSets.getByName("client"))
-        }
-    }
-}
+            sourceSet(sourceSets.getByName("client")) } } }
 
 dependencies {
     // To change the versions see the gradle.properties file
@@ -68,8 +64,7 @@ dependencies {
     // "modImplementation"("net.fabricmc.fabric-api:fabric-api-deprecated:${project.extra["fabric_version"]}")
 
     // ↓ 开发测试用
-    runtimeOnly("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}")
-}
+    runtimeOnly("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}") }
 
 
 tasks.processResources {
@@ -77,9 +72,7 @@ tasks.processResources {
     inputs.property("version", version)
 
     filesMatching("fabric.mod.json") {
-        expand("version" to version)
-    }
-}
+        expand("version" to version) } }
 
 tasks.withType<JavaCompile>().configureEach {
     options.release = 25 }
@@ -114,9 +107,7 @@ tasks.named<Jar>("sourcesJar") {
 publishing {
     publications {
         register<MavenPublication>("mavenJava") {
-            from(components["java"])
-        }
-    }
+            from(components["java"]) } }
 
     // See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
     repositories {
@@ -124,5 +115,4 @@ publishing {
         // Notice: This block does NOT have the same function as the block in the top level.
         // The repositories here will be used for publishing your artifact, not for
         // retrieving dependencies.
-    }
-}
+    } }
